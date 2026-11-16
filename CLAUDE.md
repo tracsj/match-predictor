@@ -19,7 +19,7 @@ None of these is `@`-imported — an imported spoke is still always-loaded and s
 | file | what is in it |
 |---|---|
 | `docs/PROGRAMME.md` | **the handoff** ("Where we are"), plus the hypothesis registry — status board, graveyard, the running count of every configuration ever tested, and the ruling on what does and does not increment it |
-| `docs/hypotheses/*.md` | one file per hypothesis: pre-registration inline, result when settled. **H1 is `settled` (supported, then heavily qualified by its diagnostics); H2–H4 are `proposed`** and each names what is still open before it may run |
+| `docs/hypotheses/*.md` | one file per hypothesis: pre-registration inline, result when settled. **H1 is `settled` (supported, then heavily qualified by its diagnostics) and H3 is `settled` (supported, and useless); H2 and H4 are `proposed`** and each names what is still open before it may run |
 | `docs/PREREGISTRATION.md` | the football betting rule, prices and holdout, fixed before any PnL existed |
 | `docs/PREREG_PHASE6_NULL.md` | the pre-registered re-analysis of Phase 6's CLV against a measured null, its reproduction gate, and the result that withdrew the "wrong side of the market" reading |
 | `docs/FORWARD_LEDGER.md` | the forward record — predictions committed before kickoff, graded as results land. Rewritten from `predictions/*.csv` on every run, never appended |
