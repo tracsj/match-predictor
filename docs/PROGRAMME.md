@@ -6,6 +6,20 @@
 
 ## Where we are — read this first
 
+**Status check: 2026-11-27, wrapped 11-30.** A read-only session: Stephen asked whether the model ever beats the odds. Nothing was fitted, no script or control was run, and no code changed; the session read `docs/FORWARD_LEDGER.md` from `origin/master` and grepped `src/eval/betting.py`. **Count holds at 49; 352 tests green.**
+
+**The 09-29 "check first" is answered: the retry slots did not fix Friday evenings.** Read from the ledger on `origin/master` at `f506eec` (run of 2026-11-28T00:12Z); re-read it before quoting.
+
+- Fri 19:00 stands at 10 predicted of 151, and Fri 20:00 at 3 of 38. Between the 11-03 ledger and this one Fri 19:00 gained 26 fixtures and no predictions.
+- The Friday runs since then committed at 21:40, 22:07 and 22:53 UTC, and the 11-27 run at 00:12 UTC on Saturday, against cron slots of 16:07–17:37 UTC in `.github/workflows/forecast.yml`. GitHub's delay is outrunning the slots.
+- **Next concrete action:** the fallback Stephen deferred on 09-29, a local `launchd` job that runs `gh workflow run forecast.yml` on Friday afternoons. It has not been put to him again; ask before building it.
+
+**One ledger defect, found and not fixed.** `src/grade.py` (lines 473 and 479) still writes "It is blank above until the forward record spans 20 matchdays" and "Nothing here clears the p < 0.01 this project requires" under a CLV row that is neither blank nor short of the bar: 1,110 bets over 54 matchdays, 39.10% shortened against a 34.31% null, `two_prop_p` 0.0024, `day_clustered_p` 0.0002. Make both sentences conditional on the row. The ledger itself is machine-written, so the fix goes in `src/grade.py` only.
+
+**What the forward record says, at 2,135 settled matches.** The net's RPS is 0.2069 against the exchange close at 0.2004. The pre-registered rule returns +1.1% at the exchange close before commission, with an interval of −6.0% to +8.9%. The shortening excess above is the forward view of what H1 and H3 found, on the same market and model, so it is converging and not a new result.
+
+**Local `master` has diverged from `origin/master`**: two local housekeeping commits (`3258f2a`, `467ff28`) plus this wrap-up are unpushed, and the forward runs since 11-03 are unpulled. Rebase onto `origin/master` before the next push; the forward runs touch only `predictions/` and the ledger.
+
 **Last session: 2026-09-29.** The Tuesday forward run failed, and the cause was upstream. **GitHub had started every scheduled run 2h22m–7h43m late**, and on 09-29 the Championship-night fixtures kicked off during training. The guard refused the file correctly, but it also threw away the 2 fixtures still to come. `scripts/forward_coverage_attribution.py` then accounted for the 134 fixtures no run had ever predicted:
 
 - **87 were lost to lateness**: all 86 Friday 19:00/20:00 misses, plus one on a Tuesday.
