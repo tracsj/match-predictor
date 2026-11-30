@@ -6,6 +6,16 @@
 
 ## Where we are — read this first
 
+**Read on 2026-11-28 to 11-30: prediction markets (Kalshi, Polymarket), and set down.** Stephen asked whether the hunt should widen to prediction-market arbitrage. A literature sweep, compiled by Claude Duet on 2026-11-28, is in Stephen's Drive under the title "Prediction market edge: literature sweep". Its answer is that no published evidence shows a large, repeatable edge at solo scale, and Stephen's ruling on reading it was that there is not enough edge to pursue. **Nothing was fitted, priced or backtested, so the count holds at 49** and none of this is a hypothesis file. The three ideas the sweep proposed, and why each was left:
+
+| idea | why it was left |
+|---|---|
+| Kalshi sports moneylines lag Pinnacle | the gap is about 1 point against a taker fee of up to 1.75c plus spread; the same shape as H3. A public dataset exists for a backtest (`SmartStake/mlb-mainlines` on Hugging Face) |
+| Maker orders on the overpriced side of Kalshi markets | the one measured after-fee positive (+1.9%, sd about 33%, Bürgi et al.); its authors doubt it scales, and a paper test has to simulate fills |
+| Kalshi daily-high temperature favourites in the final hours | measured on Polymarket only, on one small sample, at trade sizes of $6 to $37 |
+
+**Re-check before quoting any of it.** Three of the sweep's sources were spot-checked by fetching them on 2026-11-30: the SmartStake page (its four figures confirmed; the 6.5-minute lag rests on 131 moves and ignores fees), arXiv 2610.13593 and arXiv 2607.14430 (both exist and match in their abstracts; the sweep's finer figures are not in the abstracts and were not verified). The other sources, the fee schedules and the New York legal timeline were not checked. The next concrete action below is unchanged.
+
 **Status check: 2026-11-27, wrapped 11-30.** A read-only session: Stephen asked whether the model ever beats the odds. Nothing was fitted, no script or control was run, and no code changed; the session read `docs/FORWARD_LEDGER.md` from `origin/master` and grepped `src/eval/betting.py`. **Count holds at 49; 352 tests green.**
 
 **The 09-29 "check first" is answered: the retry slots did not fix Friday evenings.** Read from the ledger on `origin/master` at `f506eec` (run of 2026-11-28T00:12Z); re-read it before quoting.
@@ -20,7 +30,7 @@
 
 **Local `master` has diverged from `origin/master`**: two local housekeeping commits (`3258f2a`, `467ff28`) plus this wrap-up are unpushed, and the forward runs since 11-03 are unpulled. Rebase onto `origin/master` before the next push; the forward runs touch only `predictions/` and the ledger.
 
-**Last session: 2026-09-29.** The Tuesday forward run failed, and the cause was upstream. **GitHub had started every scheduled run 2h22m–7h43m late**, and on 09-29 the Championship-night fixtures kicked off during training. The guard refused the file correctly, but it also threw away the 2 fixtures still to come. `scripts/forward_coverage_attribution.py` then accounted for the 134 fixtures no run had ever predicted:
+**Last operational session: 2026-09-29.** The Tuesday forward run failed, and the cause was upstream. **GitHub had started every scheduled run 2h22m–7h43m late**, and on 09-29 the Championship-night fixtures kicked off during training. The guard refused the file correctly, but it also threw away the 2 fixtures still to come. `scripts/forward_coverage_attribution.py` then accounted for the 134 fixtures no run had ever predicted:
 
 - **87 were lost to lateness**: all 86 Friday 19:00/20:00 misses, plus one on a Tuesday.
 - 21 were lost to the 09-08 HTTP 503 outage.
