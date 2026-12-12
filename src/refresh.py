@@ -22,6 +22,7 @@ import pandas as pd
 from src.data.footballdata import (
     MAIN_DIVISIONS, RAW_DIR, build_matches, current_season_code, refresh_current,
 )
+from src.forward import warn
 
 
 def main() -> None:
@@ -32,7 +33,11 @@ def main() -> None:
     t = time.time()
     rep = refresh_current()
     print(f"refresh   {time.time() - t:5.1f}s  downloaded={rep.downloaded} "
-          f"cached={rep.cached} missing={rep.missing} errors={len(rep.errors)}")
+          f"cached={rep.cached} missing={rep.missing} errors={len(rep.errors)} "
+          f"stale={len(rep.stale)}")
+    for s in rep.stale:
+        warn(f"kept the previous copy after a failed re-fetch, so this country is "
+             f"a few days stale in the corpus: {s}")
     if rep.errors:
         raise SystemExit(f"refresh failed on {len(rep.errors)} targets: {rep.errors[:5]}")
 
@@ -41,8 +46,8 @@ def main() -> None:
     if after < before:
         raise SystemExit(
             f"current-season file count FELL from {before} to {after}. The refresh "
-            "deletes before it downloads, so this means fetches failed after the "
-            "delete and the corpus is now missing data it had."
+            "keeps the previous copy when a fetch fails, so this should be "
+            "impossible: something deleted files the corpus had."
         )
 
     t = time.time()

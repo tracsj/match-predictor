@@ -90,14 +90,53 @@ def season_codes(first_start: int = FIRST_SEASON_START, last_start: int | None =
 
 @dataclass
 class FetchReport:
+    """What a download pass did.
+
+    `errors` are fatal: a caller must stop. `stale` are tolerated failures --
+    an extra-country file that could not be re-fetched but whose previous copy
+    is still on disk, so the corpus is days old for that country rather than
+    missing its whole history. Main-division failures are never tolerated:
+    predicting a division on a corpus missing its last round changes what the
+    forward record means.
+    """
     downloaded: int = 0
     cached: int = 0
     missing: int = 0
     errors: list[str] = None
+    stale: list[str] = None
 
     def __post_init__(self):
         if self.errors is None:
             self.errors = []
+        if self.stale is None:
+            self.stale = []
+
+
+# Waits before the second and third attempt at one file. Added 2026-12-12 after
+# a single 60s read timeout on extra/CHN failed a whole forward run; the file
+# downloaded in 2s when re-tried by hand.
+RETRY_WAITS: tuple[float, ...] = (5.0, 20.0)
+
+
+def _get_with_retry(sess: requests.Session, url: str,
+                    waits: tuple[float, ...] = RETRY_WAITS,
+                    sleep=time.sleep) -> requests.Response:
+    """GET, retrying a network error or a 5xx. Raises the last network error.
+
+    A 4xx is returned at once: a 404 or 300 here means "no such file", which
+    is an answer, not a fault.
+    """
+    for wait in (*waits, None):
+        try:
+            r = sess.get(url, timeout=60)
+        except requests.RequestException:
+            if wait is None:
+                raise
+        else:
+            if r.status_code < 500 or wait is None:
+                return r
+        sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def _manifest_path() -> Path:
@@ -120,13 +159,21 @@ def _save_missing(missing: set[str]) -> None:
     _manifest_path().write_text(json.dumps(sorted(missing), indent=0))
 
 
-def download_all(pause: float = 0.15, session: requests.Session | None = None) -> FetchReport:
+def download_all(pause: float = 0.15, session: requests.Session | None = None,
+                 force: frozenset[str] = frozenset(),
+                 waits: tuple[float, ...] = RETRY_WAITS, sleep=time.sleep) -> FetchReport:
     """Download every main division-season and every extra-country file.
 
     Caches to data/raw/footballdata/. A 404 is recorded in _missing.json so
     later runs skip it -- most division-season combinations genuinely do not
     exist (E0 goes back to 1993/94, G1 does not) and re-probing them every run
     would be thousands of pointless requests.
+
+    Keys in `force` are re-fetched even when a copy exists or the key is
+    memoised missing. A forced fetch writes only on success, so a failure
+    leaves the previous copy in place. That is what `refresh_current` relies
+    on: it once deleted every file before fetching, and a single timeout then
+    removed a country's entire history from the corpus.
     """
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     (RAW_DIR / "main").mkdir(exist_ok=True)
@@ -147,31 +194,46 @@ def download_all(pause: float = 0.15, session: requests.Session | None = None) -
         targets.append((key, f"{BASE}/new/{country}.csv",
                         RAW_DIR / "extra" / f"{country}.csv"))
 
+    def fail(key: str, dest: Path, why: str) -> None:
+        # The previous copy, if any, is still on disk: nothing deletes it.
+        if key.startswith("extra/") and dest.exists():
+            rep.stale.append(f"{key}: {why}")
+        else:
+            rep.errors.append(f"{key}: {why}")
+
     for key, url, dest in targets:
-        if dest.exists():
+        forced = key in force
+        if dest.exists() and not forced:
             rep.cached += 1
             continue
-        if key in missing:
+        if key in missing and not forced:
             rep.missing += 1
             continue
         try:
-            r = sess.get(url, timeout=60)
+            r = _get_with_retry(sess, url, waits=waits, sleep=sleep)
         except requests.RequestException as exc:
-            rep.errors.append(f"{key}: {exc}")
+            fail(key, dest, str(exc))
             continue
         # 404 is the obvious "no such file". 300 (Multiple Choices) is what
         # this server returns via mod_negotiation for a division-season that
         # never existed -- e.g. G1 in 1993/94. Both mean "not available", and
         # both must be remembered or every later run re-requests them.
+        # A file we already hold going 404 is not "never existed": it is
+        # treated as a failure and the copy is kept.
         if r.status_code in (300, 404):
-            missing.add(key)
-            rep.missing += 1
+            if dest.exists():
+                fail(key, dest, f"HTTP {r.status_code} for a file already held")
+            else:
+                missing.add(key)
+                rep.missing += 1
         elif r.status_code == 200 and r.content.strip():
-            dest.write_bytes(r.content)
+            tmp = dest.with_suffix(dest.suffix + ".part")
+            tmp.write_bytes(r.content)
+            tmp.replace(dest)
             rep.downloaded += 1
         else:
-            rep.errors.append(f"{key}: HTTP {r.status_code}")
-        time.sleep(pause)
+            fail(key, dest, f"HTTP {r.status_code}")
+        sleep(pause)
 
     _save_missing(missing)
     return rep
@@ -189,7 +251,8 @@ def current_season_code(today: pd.Timestamp | None = None) -> str:
 
 
 def refresh_current(session: requests.Session | None = None, pause: float = 0.15,
-                    today: pd.Timestamp | None = None) -> FetchReport:
+                    today: pd.Timestamp | None = None,
+                    waits: tuple[float, ...] = RETRY_WAITS, sleep=time.sleep) -> FetchReport:
     """Re-fetch the current season's files and every extra-country file.
 
     `download_all` is a cold-start tool and cannot do this. It skips any path
@@ -205,22 +268,26 @@ def refresh_current(session: requests.Session | None = None, pause: float = 0.15
     fixtures. Deleting the files alone leaves those keys in place, and those
     divisions' results never arrive: nothing errors, and the ledger simply
     reports nothing for a third of the corpus.
+
+    The files are force-fetched, not deleted first. Until 2026-12-12 this
+    function unlinked them all and then downloaded, so any failed fetch left a
+    hole; one extra-country timeout was enough to fail the whole forward run.
+    Now a failed fetch keeps the previous copy: tolerated (`stale`) for an
+    extra country, still fatal (`errors`) for a main division.
     """
     code = current_season_code(today)
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
-    (RAW_DIR / "main").mkdir(exist_ok=True)
-    (RAW_DIR / "extra").mkdir(exist_ok=True)
     missing = _load_missing()
+    force = set()
     for div in MAIN_DIVISIONS:
-        (RAW_DIR / "main" / f"{code}_{div}.csv").unlink(missing_ok=True)
-        missing.discard(f"main/{code}/{div}")
+        force.add(f"main/{code}/{div}")
     for country in EXTRA_COUNTRIES:
         # One file per country spanning every season, so it is stale the moment
         # a result lands anywhere in it.
-        (RAW_DIR / "extra" / f"{country}.csv").unlink(missing_ok=True)
-        missing.discard(f"extra/{country}")
+        force.add(f"extra/{country}")
+    missing -= force
     _save_missing(missing)
-    return download_all(pause=pause, session=session)
+    return download_all(pause=pause, session=session, force=frozenset(force),
+                        waits=waits, sleep=sleep)
 
 
 # --------------------------------------------------------------------------

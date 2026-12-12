@@ -379,6 +379,19 @@ the current-season file count falls. Verified: the refresh retried all eight
 (they 404 again — genuinely not published yet) and the corpus grew 243 → 253
 matches, 17 → 18 divisions, where `download_all` alone gained nothing.
 
+*Changed 2026-12-12.* `refresh_current()` no longer deletes the files first.
+Deleting them meant any failed fetch left a hole: on the 12-12 forward run one
+60-second read timeout on `extra/CHN` (it downloaded in 2s by hand afterwards)
+would have removed China's whole history from the corpus, and the run failed
+instead. `download_all` now takes a `force` set, which `refresh_current()` fills
+with the current-season and extra-country keys; a forced fetch writes only on
+success, every fetch retries a network error or 5xx twice (5s, then 20s), and
+a failed extra country with a previous copy is reported as `stale` and
+tolerated with a run-page warning. A main-division failure is still fatal.
+Pinned by `tests/test_refresh_fetch.py`; a live `uv run python -m src.refresh`
+on 12-12 gave downloaded=38 cached=694 missing=32 errors=0 stale=0. The "no
+force flag" above describes `download_all` before this change.
+
 **Results lag the fixtures feed.** On 2026-08-17 the latest result in the corpus
 was 2026-08-10 while the feed already listed 14–17 August. Grading is therefore
 always a few days behind prediction, by design rather than by fault.

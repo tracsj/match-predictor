@@ -161,6 +161,8 @@ def run(refresh: bool = True, verbose: bool = True,
         if verbose:
             print(f"  refresh   {time.time() - t:5.1f}s  "
                   f"downloaded {rep.downloaded}, cached {rep.cached}, missing {rep.missing}")
+        for s in rep.stale:
+            warn(f"kept the previous copy after a failed re-fetch: {s}")
         if rep.errors:
             raise RuntimeError(f"refresh failed on {len(rep.errors)} targets: {rep.errors[:3]}")
         build_matches(write=True)

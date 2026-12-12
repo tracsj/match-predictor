@@ -98,8 +98,10 @@ jobs:
           restore-keys: |
             footballdata-raw-
 
-      # Re-fetches the current season and purges its keys from _missing.json,
-      # which download_all cannot do. Fails loudly if the file count drops.
+      # Re-fetches the current season and every extra country past both caches,
+      # which download_all alone does not. Retries each file twice. A failed
+      # file keeps its previous copy: a stale extra country is a warning on the
+      # run page, a main division fails the run.
       - name: Refresh corpus
         run: uv run python -m src.refresh
 

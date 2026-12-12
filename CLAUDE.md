@@ -56,7 +56,7 @@ None of these is `@`-imported — an imported spoke is still always-loaded and s
 
 ## Verification that must keep passing
 
-The harness self-tests are the reason any number here is trustworthy. `uv run pytest` — **352 tests** (2026-09-29).
+The harness self-tests are the reason any number here is trustworthy. `uv run pytest` — **360 tests** (2026-12-12).
 
 **All five skip silently when `data/processed/matches.parquet` is absent**, which is the default on a fresh runner, and pytest then reports green. `uv run python scripts/assert_selftests_ran.py` asserts the five checks below actually ran; the workflow calls it after the suite. A green build without that step means nothing.
 
@@ -119,7 +119,7 @@ v1/            the original build, frozen. Its betting numbers are unreliable �
 - **Some "odds" are not odds.** 29 cells across 12 columns carry a price ≤ 1.0 — missing data wearing a number, which `notna()` does not catch and `np.nan_to_num` turns into a huge finite feature with no error and no NaN. Three are **1X2 closing** columns (`b365ca`, `maxca`, `avgca`). Nothing reported has moved, because a zero scores EV −1 and can never be a rule's argmax, and `min_odds` excludes it again — but **anything building features from raw prices must filter `> 1.0`**, as `build_frame()` in `src/h3.py` does. `tests/test_price_sanity.py` sweeps every odds column and fails on any new occurrence.
 - **Pinnacle is gone.** Closing odds run 2012/13 → **2026-01-14**, decaying from October 2025, and the columns are **absent from the 2026/27 schema entirely** — removed, not empty. Grade forward work against the **Betfair Exchange close** (`bfec*`, from 2024/25, ~100% covered). Do not fall back to Bet365 or market-average and call it the closing line.
 - **`fixtures.csv` is a rolling ~4-day window**, not a season fixture list, collected Friday ≤17:00 UK and Tuesday ≤13:00 UK. Anything reading it must run at least every four days or fixtures are silently never predicted. It retains already-played fixtures, so filter on kickoff.
-- **`download_all` cannot refresh anything.** It skips files on disk *and* keys in `_missing.json`. Use `refresh_current()`, which purges the current season from both — eight 2026/27 divisions are memoised missing and would otherwise never arrive.
+- **`download_all` cannot refresh anything.** It skips files on disk *and* keys in `_missing.json`. Use `refresh_current()`, which force-fetches the current season and every extra country past both caches — eight 2026/27 divisions are memoised missing and would otherwise never arrive. It keeps the previous copy when a fetch fails (2026-12-12): a stale extra country is tolerated with a warning, a main division is fatal.
 - **football-data has no `Time` column before 2019/20**, so same-day fixtures cannot be ordered. Team-level rolling features are unaffected (nobody plays twice a day); league-wide aggregates are, and are lagged a day.
 - **SportMonks free plan** reaches Danish Superliga and Scottish Premiership only, 3,000 req/hr per entity. Rich per-player statistics begin 2019/20. Filter odds to `markets/1` — 50 KB against 2.0 MB unfiltered.
 - **SportMonks reports kickoff in UTC, football-data in local time.** The join is by date, which is safe only because no fixture kicks off later than 20:00 UTC.
