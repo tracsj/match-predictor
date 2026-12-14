@@ -255,9 +255,9 @@ def refresh_current(session: requests.Session | None = None, pause: float = 0.15
                     waits: tuple[float, ...] = RETRY_WAITS, sleep=time.sleep) -> FetchReport:
     """Re-fetch the current season's files and every extra-country file.
 
-    `download_all` is a cold-start tool and cannot do this. It skips any path
-    that already exists and any key memoised in `_missing.json`, with no mtime
-    check and no force flag, so on a warm cache the current-season file is
+    `download_all` alone is a cold-start tool and cannot do this. Without a
+    `force` set it skips any path that already exists and any key memoised in
+    `_missing.json`, with no mtime check, so on a warm cache the current-season file is
     fetched exactly once and never updated again. A scheduled job relying on it
     would go on predicting forever while no new result ever landed.
 

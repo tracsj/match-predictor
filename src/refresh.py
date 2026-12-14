@@ -8,7 +8,7 @@ refresh inside the prediction step would mean the self-tests either run against
 last week's corpus or do not run at all.
 
 `download_all` cannot do this job -- it skips anything already on disk and
-anything memoised in `_missing.json`, with no force flag. See
+anything memoised in `_missing.json` unless told which keys to force. See
 `footballdata.refresh_current` for what that costs and why the second cache is
 the dangerous one.
 """

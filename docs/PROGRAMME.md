@@ -6,6 +6,11 @@
 
 ## Where we are — read this first
 
+**2026-12-12: the refresh no longer fails a run on one timeout.** The Friday 12-11 forward run, which GitHub started at 08:10 UTC on Saturday (about 15 hours after its 17:07 slot), failed when one 60-second read timeout on `extra/CHN` stopped the refresh. It was re-run at 17:59 and passed, and flagged 106 fixtures (Fri 17:00 to Sat 18:00 UTC) that no run predicted before kickoff. The Friday-evening part of that was lost to lateness; only Saturday's daytime fixtures were lost to the timeout. Fixed in `b7d2b75`: `refresh_current()` now force-fetches through `download_all(force=...)` instead of deleting first, every fetch retries twice (5s, 20s), and an extra country that still fails keeps its previous copy and becomes a run-page warning (`stale`). A main division is still fatal, by choice: predicting on a corpus missing its last round changes what the record means. Pinned by `tests/test_refresh_fetch.py`; a dispatched run on the new code (49010033676) refreshed with errors=0 stale=0. **Count holds at 49; 360 tests green.**
+
+- **Next concrete action, unchanged:** the Friday lateness fallback below, a local `launchd` job running `gh workflow run forecast.yml` on Friday afternoons. Stephen was asked again on 12-12 and said not now; this weekend's 15-hour start is fresh evidence for it when it next comes up.
+- **Check on Tuesday 12-15:** the 13:07 UTC run is the first scheduled use of the new refresh. Its log line should read `refresh ... errors=0 stale=N`; a `stale` above zero is the tolerance working, and the `::warning::` names the country.
+
 **Read on 2026-11-28 to 11-30: prediction markets (Kalshi, Polymarket), and set down.** Stephen asked whether the hunt should widen to prediction-market arbitrage. A literature sweep, compiled by Claude Duet on 2026-11-28, is in Stephen's Drive under the title "Prediction market edge: literature sweep". Its answer is that no published evidence shows a large, repeatable edge at solo scale, and Stephen's ruling on reading it was that there is not enough edge to pursue. **Nothing was fitted, priced or backtested, so the count holds at 49** and none of this is a hypothesis file. The three ideas the sweep proposed, and why each was left:
 
 | idea | why it was left |
@@ -167,6 +172,15 @@ The deliverable is the testing machine plus honest findings. A dozen well-killed
 ## The count
 
 **Configurations evaluated to date: 49.**
+
+**Reconciled 2026-12-12: the count holds at 49.** The session fixed the refresh's failure handling. Four things ran, and none is a configuration:
+
+| what ran | why it does not count |
+|---|---|
+| the re-run of the failed 12-11 forward run, and dispatched run 49010033676 | the settled configuration applied forward by the workflow, per the 2026-08-17 ruling below |
+| `tests/test_refresh_fetch.py`, and the deliberate revert to delete-first that turned two of its tests red | plumbing: which files reach the corpus when a fetch fails. Fits nothing, scores nothing |
+| a live `uv run python -m src.refresh` on the laptop | a data refresh. It selects nothing |
+| the retry waits (5s, 20s) and the stale-for-extras rule | when and whether a file is fetched, chosen from one timeout's behaviour, never from results |
 
 **Reconciled 2026-09-29: the count holds at 49.** The session was operational: the forward workflow's failure and the schedule behind it. Five things ran, and none of them is a configuration:
 
