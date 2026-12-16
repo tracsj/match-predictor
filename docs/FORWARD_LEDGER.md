@@ -30,43 +30,44 @@ the same workflow step that commits this ledger, and grades normally from the
 next run onward. Nothing needs fixing.
 
 ```
-                file  rows        committed_at       first_kickoff status
-      2026-08-18.csv     3 2026-08-18 15:09:29 2026-08-19 20:00:00     ok
-      2026-08-21.csv   165 2026-08-21 18:56:49 2026-08-21 19:00:00     ok
-      2026-08-25.csv     5 2026-08-25 15:15:44 2026-08-25 20:00:00     ok
-      2026-08-29.csv   164 2026-08-29 02:12:11 2026-08-29 12:00:00     ok
-      2026-09-01.csv    48 2026-09-01 18:33:38 2026-09-01 19:45:00     ok
-      2026-09-04.csv   178 2026-09-04 20:52:58 2026-09-05 12:00:00     ok
-      2026-09-11.csv   169 2026-09-11 20:57:57 2026-09-12 12:00:00     ok
-      2026-09-15.csv    29 2026-09-15 18:54:32 2026-09-15 19:00:00     ok
-      2026-09-18.csv   177 2026-09-18 20:52:36 2026-09-19 12:00:00     ok
-      2026-09-25.csv    36 2026-09-25 21:42:08 2026-09-26 13:00:00     ok
-2026-09-29T2040Z.csv     2 2026-09-29 21:48:03 2026-09-30 19:45:00     ok
-2026-10-02T2047Z.csv    45 2026-10-02 21:55:04 2026-10-03 12:30:00     ok
-2026-10-09T2056Z.csv   181 2026-10-09 22:03:14 2026-10-10 11:30:00     ok
-2026-10-13T1957Z.csv     5 2026-10-13 21:05:03 2026-10-14 19:45:00     ok
-2026-10-16T1936Z.csv   151 2026-10-16 20:41:47 2026-10-17 11:30:00     ok
-2026-10-20T1800Z.csv    27 2026-10-20 19:05:25 2026-10-20 19:45:00     ok
-2026-10-23T2001Z.csv   174 2026-10-23 21:10:34 2026-10-24 11:30:00     ok
-2026-10-27T1845Z.csv    38 2026-10-27 18:52:59 2026-10-27 19:45:00     ok
-2026-10-30T2047Z.csv   177 2026-10-30 20:53:44 2026-10-31 10:30:00     ok
-2026-11-03T2007Z.csv     5 2026-11-03 20:12:07 2026-11-04 19:30:00     ok
-2026-11-06T2133Z.csv   140 2026-11-06 21:40:15 2026-11-07 10:30:00     ok
-2026-11-13T2201Z.csv    50 2026-11-13 22:07:40 2026-11-14 12:30:00     ok
-2026-11-20T2244Z.csv   174 2026-11-20 22:53:14 2026-11-21 10:30:00     ok
-2026-11-24T2303Z.csv    12 2026-11-24 23:07:29 2026-11-25 18:00:00     ok
-2026-11-28T0005Z.csv   159 2026-11-28 00:12:08 2026-11-28 12:00:00     ok
-2026-12-02T1150Z.csv    17 2026-12-02 11:57:42 2026-12-02 18:00:00     ok
-2026-12-04T2316Z.csv   144 2026-12-04 23:24:02 2026-12-05 10:30:00     ok
-2026-12-09T0006Z.csv    17 2026-12-09 00:12:32 2026-12-09 18:00:00     ok
-2026-12-12T1804Z.csv    77 2026-12-12 18:10:01 2026-12-12 18:30:00     ok
+                file  rows        committed_at       first_kickoff      status
+      2026-08-18.csv     3 2026-08-18 15:09:29 2026-08-19 20:00:00          ok
+      2026-08-21.csv   165 2026-08-21 18:56:49 2026-08-21 19:00:00          ok
+      2026-08-25.csv     5 2026-08-25 15:15:44 2026-08-25 20:00:00          ok
+      2026-08-29.csv   164 2026-08-29 02:12:11 2026-08-29 12:00:00          ok
+      2026-09-01.csv    48 2026-09-01 18:33:38 2026-09-01 19:45:00          ok
+      2026-09-04.csv   178 2026-09-04 20:52:58 2026-09-05 12:00:00          ok
+      2026-09-11.csv   169 2026-09-11 20:57:57 2026-09-12 12:00:00          ok
+      2026-09-15.csv    29 2026-09-15 18:54:32 2026-09-15 19:00:00          ok
+      2026-09-18.csv   177 2026-09-18 20:52:36 2026-09-19 12:00:00          ok
+      2026-09-25.csv    36 2026-09-25 21:42:08 2026-09-26 13:00:00          ok
+2026-09-29T2040Z.csv     2 2026-09-29 21:48:03 2026-09-30 19:45:00          ok
+2026-10-02T2047Z.csv    45 2026-10-02 21:55:04 2026-10-03 12:30:00          ok
+2026-10-09T2056Z.csv   181 2026-10-09 22:03:14 2026-10-10 11:30:00          ok
+2026-10-13T1957Z.csv     5 2026-10-13 21:05:03 2026-10-14 19:45:00          ok
+2026-10-16T1936Z.csv   151 2026-10-16 20:41:47 2026-10-17 11:30:00          ok
+2026-10-20T1800Z.csv    27 2026-10-20 19:05:25 2026-10-20 19:45:00          ok
+2026-10-23T2001Z.csv   174 2026-10-23 21:10:34 2026-10-24 11:30:00          ok
+2026-10-27T1845Z.csv    38 2026-10-27 18:52:59 2026-10-27 19:45:00          ok
+2026-10-30T2047Z.csv   177 2026-10-30 20:53:44 2026-10-31 10:30:00          ok
+2026-11-03T2007Z.csv     5 2026-11-03 20:12:07 2026-11-04 19:30:00          ok
+2026-11-06T2133Z.csv   140 2026-11-06 21:40:15 2026-11-07 10:30:00          ok
+2026-11-13T2201Z.csv    50 2026-11-13 22:07:40 2026-11-14 12:30:00          ok
+2026-11-20T2244Z.csv   174 2026-11-20 22:53:14 2026-11-21 10:30:00          ok
+2026-11-24T2303Z.csv    12 2026-11-24 23:07:29 2026-11-25 18:00:00          ok
+2026-11-28T0005Z.csv   159 2026-11-28 00:12:08 2026-11-28 12:00:00          ok
+2026-12-02T1150Z.csv    17 2026-12-02 11:57:42 2026-12-02 18:00:00          ok
+2026-12-04T2316Z.csv   144 2026-12-04 23:24:02 2026-12-05 10:30:00          ok
+2026-12-09T0006Z.csv    17 2026-12-09 00:12:32 2026-12-09 18:00:00          ok
+2026-12-12T1804Z.csv    77 2026-12-12 18:10:01 2026-12-12 18:30:00          ok
+2026-12-16T0634Z.csv     2                 NaT 2026-12-16 17:00:00 uncommitted
 ```
 
 ## Coverage
 
 - Predictions committed: **2,569**
-- Results landed: **2,471**
-- Awaiting result: **98**
+- Results landed: **2,549**
+- Awaiting result: **20**
 - Divisions: **22**, kickoffs 2026-08-19 20:00:00 → 2026-12-14 20:15:00
 
 ## Schedule coverage
@@ -76,35 +77,35 @@ kickoff slot, and whether a prediction exists for it. **A miss here is not a
 bad prediction — it is no prediction at all**, which is the failure mode that
 does not announce itself.
 
-- Fixtures in scope: **2,872** across 22 divisions
-- Predicted: **2,471**
-- Missed: **401**
+- Fixtures in scope: **3,055** across 22 divisions
+- Predicted: **2,549**
+- Missed: **506**
 
 Worst slots first. `scripts/forward_coverage_attribution.py` says why each was missed.
 
 ```
 weekday  hour  fixtures  predicted  missed
-    Fri    19       172         10     162
+    Fri    19       183         10     173
     Tue    19       190         87     103
-    Fri    20        45          3      42
-    Fri    17        29          0      29
+    Sat    15       823        772      51
+    Fri    20        48          3      45
+    Fri    17        32          0      32
     Fri    18        12          0      12
-    Tue    20        16          5      11
     Mon    15        15          4      11
+    Tue    20        16          5      11
+    Sat    12       175        165      10
+    Sat    14       123        115       8
+    Sat    17       144        136       8
     Wed    19        70         65       5
-    Thu    20        11          7       4
-    Tue    18         4          0       4
-    Wed    20        23         19       4
-    Tue    17         2          0       2
 ```
 
 ## Forecast quality
 
 ```
                           model    n    rps  log_loss  brier    ece  accuracy
-              the net (forward) 2471 0.2073    0.9950 0.5931 0.0225    0.5176
-market, exchange close (n=2471) 2471 0.2011    0.9747 0.5795 0.0172    0.5289
-           the net, same subset 2471 0.2073    0.9950 0.5931 0.0225    0.5176
+              the net (forward) 2549 0.2071    0.9943 0.5926 0.0223    0.5167
+market, exchange close (n=2549) 2549 0.2010    0.9741 0.5791 0.0177    0.5288
+           the net, same subset 2549 0.2071    0.9943 0.5926 0.0223    0.5167
 ```
 
 The market band to sanity-check against is RPS 0.19–0.21. Outside it, suspect
@@ -128,16 +129,16 @@ overround line below is what makes the difference legible rather than surprising
 
 ```
     taken_at  n_bets  n_days  mean_ratio  pct_shortened  null_rate  excess_pp  two_prop_p  day_clustered_p
-exchange_pre    1275      63      0.9834         0.3976     0.3464     5.1228      0.0005           0.0000
+exchange_pre    1307      67      0.9831         0.3971     0.3477     4.9398      0.0007           0.0000
 ```
 
 **The mechanism, on these rows.** The pre-close book sums to
-1.0514 and the close to 1.0101, tightening in 89% of 2452 rows.
+1.0507 and the close to 1.0100, tightening in 89% of 2528 rows.
 That is where the default lengthening comes from, and it is measured rather
 than assumed.
 
 **Treat this as an early number, not a finding.** The null is itself an
-estimate, from **6088** eligible cells, and a binomial against
+estimate, from **6267** eligible cells, and a binomial against
 it would treat it as exact. `two_prop_p` does not, and accounts for that.
 
 **`day_clustered_p` is the one to read, and it needs matchdays to read.**
@@ -159,10 +160,10 @@ clears the p < 0.01 this project requires before claiming an edge.
 
 ```
        price_set  n_eligible  n_bets     roi  roi_lo  roi_hi  hit_rate  avg_odds                                  note
-  exchange_close        2471    1515  0.0127 -0.0688  0.0834    0.3182    3.4381  the sharpest price still in the feed
-      b365_close        2471     995 -0.0917 -0.1768  0.0137    0.2864    3.4209 a book you could hold an account with
-market_max_close        2471    1316 -0.0443 -0.1534  0.0322    0.3047    3.4273                      optimistic bound
-market_avg_close        2471     939 -0.1477 -0.2428 -0.0449    0.2780    3.3657        softer benchmark, for coverage
+  exchange_close        2549    1551  0.0145 -0.0597  0.0829    0.3179    3.4399  the sharpest price still in the feed
+      b365_close        2549    1019 -0.0943 -0.1812  0.0002    0.2856    3.4185 a book you could hold an account with
+market_max_close        2549    1342 -0.0468 -0.1408  0.0257    0.3040    3.4245                      optimistic bound
+market_avg_close        2549     961 -0.1429 -0.2352 -0.0434    0.2789    3.3662        softer benchmark, for coverage
 ```
 
 Rule: pre-registered: ev>=0.05, odds 1.5-5.0: bet the max-EV outcome when EV >= +0.050 and price in [1.5, 5.0] — fixed by `docs/PREREGISTRATION.md`.
