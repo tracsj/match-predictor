@@ -62,15 +62,16 @@ next run onward. Nothing needs fixing.
 2026-12-12T1804Z.csv    77 2026-12-12 18:10:01 2026-12-12 18:30:00          ok
 2026-12-16T0634Z.csv     2 2026-12-16 06:41:08 2026-12-16 17:00:00          ok
 2026-12-18T2032Z.csv   164 2026-12-18 20:37:43 2026-12-19 10:30:00          ok
-2026-12-22T1957Z.csv     8                 NaT 2026-12-22 20:45:00 uncommitted
+2026-12-22T1957Z.csv     8 2026-12-22 20:02:55 2026-12-22 20:45:00          ok
+2026-12-25T2122Z.csv    96                 NaT 2026-12-26 12:30:00 uncommitted
 ```
 
 ## Coverage
 
-- Predictions committed: **2,735**
-- Results landed: **2,715**
+- Predictions committed: **2,743**
+- Results landed: **2,723**
 - Awaiting result: **20**
-- Divisions: **22**, kickoffs 2026-08-19 20:00:00 → 2026-12-21 20:45:00
+- Divisions: **22**, kickoffs 2026-08-19 20:00:00 → 2026-12-23 19:45:00
 
 ## Schedule coverage
 
@@ -79,35 +80,35 @@ kickoff slot, and whether a prediction exists for it. **A miss here is not a
 bad prediction — it is no prediction at all**, which is the failure mode that
 does not announce itself.
 
-- Fixtures in scope: **3,242** across 22 divisions
-- Predicted: **2,715**
-- Missed: **527**
+- Fixtures in scope: **3,252** across 22 divisions
+- Predicted: **2,723**
+- Missed: **529**
 
 Worst slots first. `scripts/forward_coverage_attribution.py` says why each was missed.
 
 ```
 weekday  hour  fixtures  predicted  missed
     Fri    19       191         10     181
-    Tue    19       197         87     110
+    Tue    19       198         87     111
     Sat    15       873        822      51
     Fri    20        49          3      46
     Fri    17        37          0      37
     Fri    18        12          0      12
     Mon    15        15          4      11
-    Tue    20        16          5      11
+    Tue    20        17          6      11
     Sat    12       191        181      10
     Sat    14       133        125       8
     Sat    17       156        148       8
-    Wed    19        70         65       5
+    Wed    19        76         71       5
 ```
 
 ## Forecast quality
 
 ```
                           model    n    rps  log_loss  brier    ece  accuracy
-              the net (forward) 2715 0.2061    0.9927 0.5916 0.0204    0.5168
-market, exchange close (n=2715) 2715 0.1999    0.9722 0.5778 0.0169    0.5285
-           the net, same subset 2715 0.2061    0.9927 0.5916 0.0204    0.5168
+              the net (forward) 2723 0.2063    0.9934 0.5921 0.0198    0.5163
+market, exchange close (n=2723) 2723 0.2001    0.9732 0.5785 0.0164    0.5281
+           the net, same subset 2723 0.2063    0.9934 0.5921 0.0198    0.5163
 ```
 
 The market band to sanity-check against is RPS 0.19–0.21. Outside it, suspect
@@ -131,16 +132,16 @@ overround line below is what makes the difference legible rather than surprising
 
 ```
     taken_at  n_bets  n_days  mean_ratio  pct_shortened  null_rate  excess_pp  two_prop_p  day_clustered_p
-exchange_pre    1401      71      0.9843         0.4033     0.3500     5.3283      0.0002           0.0000
+exchange_pre    1405      72      0.9843         0.4028     0.3498     5.3034      0.0002           0.0000
 ```
 
 **The mechanism, on these rows.** The pre-close book sums to
-1.0492 and the close to 1.0099, tightening in 90% of 2693 rows.
+1.0497 and the close to 1.0099, tightening in 90% of 2701 rows.
 That is where the default lengthening comes from, and it is measured rather
 than assumed.
 
 **Treat this as an early number, not a finding.** The null is itself an
-estimate, from **6680** eligible cells, and a binomial against
+estimate, from **6695** eligible cells, and a binomial against
 it would treat it as exact. `two_prop_p` does not, and accounts for that.
 
 **`day_clustered_p` is the one to read, and it needs matchdays to read.**
@@ -162,10 +163,10 @@ clears the p < 0.01 this project requires before claiming an edge.
 
 ```
        price_set  n_eligible  n_bets     roi  roi_lo  roi_hi  hit_rate  avg_odds                                  note
-  exchange_close        2715    1651  0.0039 -0.0633  0.0734    0.3144    3.4418  the sharpest price still in the feed
-      b365_close        2715    1079 -0.1067 -0.1843 -0.0093    0.2817    3.4240 a book you could hold an account with
-market_max_close        2715    1418 -0.0593 -0.1563  0.0166    0.2997    3.4330                      optimistic bound
-market_avg_close        2715    1015 -0.1562 -0.2412 -0.0527    0.2739    3.3717        softer benchmark, for coverage
+  exchange_close        2723    1653  0.0027 -0.0673  0.0701    0.3140    3.4430  the sharpest price still in the feed
+      b365_close        2723    1081 -0.1049 -0.1822 -0.0077    0.2821    3.4253 a book you could hold an account with
+market_max_close        2723    1420 -0.0606 -0.1466  0.0155    0.2993    3.4340                      optimistic bound
+market_avg_close        2723    1017 -0.1579 -0.2443 -0.0608    0.2734    3.3736        softer benchmark, for coverage
 ```
 
 Rule: pre-registered: ev>=0.05, odds 1.5-5.0: bet the max-EV outcome when EV >= +0.050 and price in [1.5, 5.0] — fixed by `docs/PREREGISTRATION.md`.
